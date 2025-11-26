@@ -5,18 +5,13 @@ import javax.servlet.annotation.WebServlet;
 import java.nio.file.*;
 import java.util.zip.*;
 
-/**
- * This servlet contains deliberate path traversal vulnerabilities for SAST testing
- */
 @WebServlet("/files")
 public class FileServlet extends HttpServlet {
     
     private static final long serialVersionUID = 1L;
     
-    // Base directory for file operations - hardcoded path
     private static final String BASE_DIR = "/tmp/userfiles/";
     
-    // Archive extraction directory
     private static final String EXTRACT_DIR = "/tmp/extracted/";
     
     public FileServlet() {
@@ -27,13 +22,10 @@ public class FileServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String fileName = request.getParameter("file");
         
-        // Path traversal vulnerability - directly using user input in file path
         try {
-            // No validation of user input before using it in file path
             File file = new File(BASE_DIR + fileName);
             
             if (file.exists() && file.isFile()) {
-                // Set content type based on file extension
                 String contentType = getServletContext().getMimeType(file.getName());
                 if (contentType == null) {
                     contentType = "application/octet-stream";
@@ -42,7 +34,6 @@ public class FileServlet extends HttpServlet {
                 response.setContentType(contentType);
                 response.setHeader("Content-Disposition", "attachment; filename=\"" + file.getName() + "\"");
                 
-                // Copy file to output stream
                 try (FileInputStream in = new FileInputStream(file);
                      OutputStream out = response.getOutputStream()) {
                     byte[] buffer = new byte[4096];
@@ -66,27 +57,21 @@ public class FileServlet extends HttpServlet {
         String path = request.getParameter("path");
         
         if ("read".equals(action)) {
-            // Path traversal in different method
             readFile(response, path);
         } else if ("write".equals(action)) {
             String content = request.getParameter("content");
-            // Path traversal in write operation
             writeFile(response, path, content);
         } else if ("delete".equals(action)) {
-            // Path traversal in delete operation
             deleteFile(response, path);
         } else if ("extract".equals(action)) {
-            // Path traversal in ZIP extraction (Zip Slip vulnerability)
             extractZipFile(response, path);
         } else {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid action");
         }
     }
     
-    // Path traversal in read operation
     private void readFile(HttpServletResponse response, String filePath) throws IOException {
         try {
-            // Unsafe file access - concatenating paths
             File file = new File(BASE_DIR, filePath);
             
             if (file.exists() && file.isFile()) {
@@ -109,13 +94,10 @@ public class FileServlet extends HttpServlet {
         }
     }
     
-    // Path traversal in write operation
     private void writeFile(HttpServletResponse response, String filePath, String content) throws IOException {
         try {
-            // Unsafe file access - directly using user input
             File file = new File(BASE_DIR + filePath);
             
-            // Ensure directory exists
             file.getParentFile().mkdirs();
             
             try (FileWriter writer = new FileWriter(file)) {
@@ -130,10 +112,8 @@ public class FileServlet extends HttpServlet {
         }
     }
     
-    // Path traversal in delete operation
     private void deleteFile(HttpServletResponse response, String filePath) throws IOException {
         try {
-            // Unsafe file access
             File file = new File(BASE_DIR + "/" + filePath);
             
             if (file.exists()) {
@@ -152,7 +132,6 @@ public class FileServlet extends HttpServlet {
         }
     }
     
-    // Zip Slip vulnerability
     private void extractZipFile(HttpServletResponse response, String zipFilePath) throws IOException {
         try {
             File zipFile = new File(BASE_DIR, zipFilePath);
@@ -162,28 +141,23 @@ public class FileServlet extends HttpServlet {
                 return;
             }
             
-            // Create extraction directory if it doesn't exist
             File extractDir = new File(EXTRACT_DIR);
             if (!extractDir.exists()) {
                 extractDir.mkdirs();
             }
             
-            // Vulnerable ZIP extraction - doesn't validate paths
             try (ZipInputStream zipIn = new ZipInputStream(new FileInputStream(zipFile))) {
                 ZipEntry entry;
                 while ((entry = zipIn.getNextEntry()) != null) {
                     String entryName = entry.getName();
                     
-                    // Vulnerable: no validation if entry path is within target directory
                     File outputFile = new File(EXTRACT_DIR, entryName);
                     
                     if (entry.isDirectory()) {
                         outputFile.mkdirs();
                     } else {
-                        // Create parent directories if they don't exist
                         outputFile.getParentFile().mkdirs();
                         
-                        // Extract file
                         try (FileOutputStream out = new FileOutputStream(outputFile)) {
                             byte[] buffer = new byte[4096];
                             int bytesRead;

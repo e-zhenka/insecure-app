@@ -1,7 +1,3 @@
-/**
- * This class represents a product in the e-commerce system
- * with deliberate vulnerabilities for SAST testing
- */
 public class Product {
     private int id;
     private String name;
@@ -10,7 +6,6 @@ public class Product {
     private String imageUrl;
     private int stockQuantity;
     
-    // Insecure direct object reference - SAST should flag this
     public Product(int id, String name, String description, double price, String imageUrl, int stockQuantity) {
         this.id = id;
         this.name = name;
@@ -57,7 +52,6 @@ public class Product {
     }
 
     public void setImageUrl(String imageUrl) {
-        // No validation of URL - SAST should flag this
         this.imageUrl = imageUrl;
     }
 
@@ -69,7 +63,6 @@ public class Product {
         this.stockQuantity = stockQuantity;
     }
     
-    // Insecure serialization - SAST should flag this
     private void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException {
         out.defaultWriteObject();
     }

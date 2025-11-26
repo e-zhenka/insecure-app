@@ -5,9 +5,6 @@ import javax.servlet.http.*;
 import javax.servlet.annotation.WebServlet;
 import java.net.*;
 
-/**
- * This servlet demonstrates insecure deserialization vulnerabilities for SAST testing
- */
 @WebServlet("/user-profile")
 public class SerializationServlet extends HttpServlet {
     
@@ -17,7 +14,6 @@ public class SerializationServlet extends HttpServlet {
     public SerializationServlet() {
         super();
         
-        // Create data directory if it doesn't exist
         File dir = new File(DATA_DIR);
         if (!dir.exists()) {
             dir.mkdirs();
@@ -36,7 +32,6 @@ public class SerializationServlet extends HttpServlet {
         out.println("<html><head><title>User Profile</title></head><body>");
         
         if ("view".equals(action) && userId != null) {
-            // Deserialize user profile from file
             out.println("<h2>User Profile:</h2>");
             UserProfile profile = deserializeUserProfile(userId);
             
@@ -141,21 +136,17 @@ public class SerializationServlet extends HttpServlet {
                 }
             }
         } else if ("processData".equals(action)) {
-            // Insecure deserialization directly from request parameter
             String serializedData = request.getParameter("data");
             
             if (serializedData != null) {
                 try {
-                    // VULNERABILITY: Deserializing from Base64 string in request
                     byte[] data = Base64.getDecoder().decode(serializedData);
                     
-                    // Insecure deserialization
                     ByteArrayInputStream bais = new ByteArrayInputStream(data);
                     ObjectInputStream ois = new ObjectInputStream(bais);
-                    Object obj = ois.readObject(); // Insecure deserialization
+                    Object obj = ois.readObject();
                     ois.close();
                     
-                    // Process the object
                     response.setContentType("text/plain");
                     response.getWriter().println("Data processed successfully: " + obj.toString());
                     return;
@@ -168,16 +159,14 @@ public class SerializationServlet extends HttpServlet {
         response.sendRedirect("user-profile");
     }
     
-    // VULNERABILITY: Insecure deserialization from file
     private UserProfile deserializeUserProfile(String userId) {
         try {
             File file = new File(DATA_DIR + "profile_" + userId + ".ser");
             
             if (file.exists()) {
-                // Insecure deserialization from file
                 FileInputStream fis = new FileInputStream(file);
                 ObjectInputStream ois = new ObjectInputStream(fis);
-                Object obj = ois.readObject(); // Insecure deserialization
+                Object obj = ois.readObject();
                 ois.close();
                 fis.close();
                 
@@ -208,7 +197,6 @@ public class SerializationServlet extends HttpServlet {
         }
     }
     
-    // Insecure deserialization from cookie
     private Object deserializeFromCookie(HttpServletRequest request, String cookieName) {
         Cookie[] cookies = request.getCookies();
         
@@ -216,13 +204,11 @@ public class SerializationServlet extends HttpServlet {
             for (Cookie cookie : cookies) {
                 if (cookieName.equals(cookie.getName())) {
                     try {
-                        // VULNERABILITY: Deserializing from cookie value
                         byte[] data = Base64.getDecoder().decode(cookie.getValue());
                         
-                        // Insecure deserialization
                         ByteArrayInputStream bais = new ByteArrayInputStream(data);
                         ObjectInputStream ois = new ObjectInputStream(bais);
-                        Object obj = ois.readObject(); // Insecure deserialization
+                        Object obj = ois.readObject();
                         ois.close();
                         
                         return obj;
@@ -293,10 +279,7 @@ class UserProfile implements Serializable {
         this.preferences = preferences;
     }
     
-    // VULNERABILITY: readObject method doesn't validate object state
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
-        
-        // No validation of deserialized data
     }
 }

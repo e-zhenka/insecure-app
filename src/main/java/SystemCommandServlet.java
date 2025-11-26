@@ -4,9 +4,6 @@ import javax.servlet.http.*;
 import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 
-/**
- * This servlet demonstrates command injection vulnerabilities for SAST testing
- */
 @WebServlet("/system")
 public class SystemCommandServlet extends HttpServlet {
     
@@ -31,7 +28,6 @@ public class SystemCommandServlet extends HttpServlet {
             out.println("<h2>Ping Result:</h2>");
             out.println("<pre>");
             
-            // Command injection vulnerability
             executePingCommand(out, host);
             
             out.println("</pre>");
@@ -39,7 +35,6 @@ public class SystemCommandServlet extends HttpServlet {
             out.println("<h2>Network Status:</h2>");
             out.println("<pre>");
             
-            // Command injection vulnerability
             executeNetstatCommand(out, request.getParameter("options"));
             
             out.println("</pre>");
@@ -48,7 +43,6 @@ public class SystemCommandServlet extends HttpServlet {
             out.println("<h2>DNS Lookup Result:</h2>");
             out.println("<pre>");
             
-            // Command injection vulnerability
             executeDnsLookup(out, domain);
             
             out.println("</pre>");
@@ -57,7 +51,6 @@ public class SystemCommandServlet extends HttpServlet {
             out.println("<h2>File Content:</h2>");
             out.println("<pre>");
             
-            // Command injection vulnerability
             showFileContent(out, file);
             
             out.println("</pre>");
@@ -74,7 +67,6 @@ public class SystemCommandServlet extends HttpServlet {
         out.println("</body></html>");
     }
     
-    // Command injection vulnerability - directly using user input in command
     private void executePingCommand(PrintWriter out, String host) {
         try {
             if (host == null || host.isEmpty()) {
@@ -82,7 +74,6 @@ public class SystemCommandServlet extends HttpServlet {
                 return;
             }
             
-            // Command injection vulnerability: user input directly in command string
             String command = "ping -c 4 " + host;
             
             Process process = Runtime.getRuntime().exec(command);
@@ -100,17 +91,14 @@ public class SystemCommandServlet extends HttpServlet {
         }
     }
     
-    // Command injection vulnerability with different pattern
     private void executeNetstatCommand(PrintWriter out, String options) {
         try {
             String command = "netstat";
             
             if (options != null && !options.isEmpty()) {
-                // Command injection vulnerability: user input appended to command
                 command += " " + options;
             }
             
-            // Using ProcessBuilder but still vulnerable
             ProcessBuilder pb = new ProcessBuilder(command.split(" "));
             Process process = pb.start();
             
@@ -127,7 +115,6 @@ public class SystemCommandServlet extends HttpServlet {
         }
     }
     
-    // Command injection vulnerability using shell invocation
     private void executeDnsLookup(PrintWriter out, String domain) {
         try {
             if (domain == null || domain.isEmpty()) {
@@ -135,7 +122,6 @@ public class SystemCommandServlet extends HttpServlet {
                 return;
             }
             
-            // Command injection vulnerability: shell execution with user input
             String[] command = {"/bin/sh", "-c", "nslookup " + domain};
             
             Process process = Runtime.getRuntime().exec(command);
@@ -159,7 +145,6 @@ public class SystemCommandServlet extends HttpServlet {
         }
     }
     
-    // Command injection to read files
     private void showFileContent(PrintWriter out, String filename) {
         try {
             if (filename == null || filename.isEmpty()) {
@@ -167,7 +152,6 @@ public class SystemCommandServlet extends HttpServlet {
                 return;
             }
             
-            // Command injection vulnerability: user input in file read command
             String[] command = {"/bin/sh", "-c", "cat " + filename};
             
             Process process = Runtime.getRuntime().exec(command);
@@ -192,10 +176,8 @@ public class SystemCommandServlet extends HttpServlet {
         response.setContentType("text/plain");
         PrintWriter out = response.getWriter();
         
-        // Command injection vulnerability - executing arbitrary commands
         if (command != null && !command.isEmpty()) {
             try {
-                // Extremely dangerous - executing arbitrary commands from user input
                 Process process = Runtime.getRuntime().exec(command);
                 BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
                 

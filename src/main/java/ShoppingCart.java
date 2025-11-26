@@ -3,10 +3,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * This class represents a shopping cart in the e-commerce system
- * with deliberate vulnerabilities for SAST testing
- */
 public class ShoppingCart {
     private Map<Product, Integer> items;
     private String sessionId;
@@ -24,7 +20,6 @@ public class ShoppingCart {
      * @param quantity The quantity to add
      */
     public void addItem(Product product, int quantity) {
-        // No validation for quantity - SAST should flag this
         if(items.containsKey(product)) {
             items.put(product, items.get(product) + quantity);
         } else {
@@ -38,7 +33,6 @@ public class ShoppingCart {
      * @param quantity The new quantity
      */
     public void updateQuantity(Product product, int quantity) {
-        // No validation for negative quantities - SAST should flag this
         if(quantity <= 0) {
             items.remove(product);
         } else {
@@ -90,7 +84,6 @@ public class ShoppingCart {
      * @return A map of products and quantities
      */
     public Map<Product, Integer> getItems() {
-        // Direct reference to internal map - SAST should flag this
         return items;
     }
     
@@ -134,7 +127,6 @@ public class ShoppingCart {
     }
     
     public String getSessionId() {
-        // Returning sensitive session ID - SAST should flag this
         return sessionId;
     }
 }

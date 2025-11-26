@@ -11,7 +11,6 @@ import java.util.Base64;
 import javax.net.ssl.*;
 import java.security.cert.X509Certificate;
 
-// This is the generic login class with deliberate vulnerabilities
 
 public class Login extends JFrame implements ActionListener {
 	JPanel panel;
@@ -20,17 +19,11 @@ public class Login extends JFrame implements ActionListener {
 	JPasswordField password_text;
 	JButton submit, cancel;
 	
-	// Hardcoded credentials for database access - SAST should flag this
 	private static final String DB_USERNAME = "admin";
 	private static final String DB_PASSWORD = "super_secret_password123";
 	
-	// Weak encryption key - SAST should flag this
 	private static final String ENCRYPTION_KEY = "1234567890abcdef";
 	
-	// Demo credentials for testing (username:password)
-	// - user:password
-	// - admin:admin123
-	// - test:test123
 
 	Login() {
 		// Set color scheme
@@ -132,7 +125,6 @@ public class Login extends JFrame implements ActionListener {
 		setLocationRelativeTo(null);
 		setVisible(true);
 		
-		// Insecure cookie creation - SAST should flag this
 		setCookie("auth", "session123", false);
 	}
 	
@@ -143,7 +135,6 @@ public class Login extends JFrame implements ActionListener {
 	}
 
 	public static void main(String[] args) {
-		// Insecure SSL/TLS - SAST should flag this
 		disableSSLVerification();
 		new Login();
 	}
@@ -153,34 +144,27 @@ public class Login extends JFrame implements ActionListener {
 		String user = userName_text.getText();
 		String password = new String(password_text.getPassword());
 		
-		// SQL Injection vulnerability (multiple instances) - SAST should flag these
 		try {
 			String url = "jdbc:msql://12.34.56.78:910/App";
 			Connection conn = DriverManager.getConnection(url, DB_USERNAME, DB_PASSWORD);
 			Statement stmt = conn.createStatement();
 			ResultSet rs;
 			
-			// Multiple SQL injection vulnerabilities
 			rs = stmt.executeQuery("SELECT * FROM users WHERE username = '" + user + "' AND password = '" + password + "'");
 			
 			if (rs.next()) {
-				// Successful login
 				message.setText("Login successful for: " + user);
 				
-				// Additional SQL injection vulnerability
 				String query = "UPDATE users SET last_login = NOW() WHERE id = " + rs.getString("id");
 				stmt.executeUpdate(query);
 				
-				// Another SQL injection vulnerability with different pattern
 				PreparedStatement badPstmt = conn.prepareStatement("SELECT * FROM user_data WHERE user_id = " + rs.getInt("id"));
 				badPstmt.executeQuery();
 				
-				// More SQL injection examples for different detection patterns
 				String userId = rs.getString("id");
 				Statement stmt2 = conn.createStatement();
 				stmt2.executeQuery("SELECT * FROM permissions WHERE user_id = " + userId);
 				
-				// Launch the Dashboard
 				Dashboard dashboard = new Dashboard(user, this);
 				dashboard.setVisible(true);
 				this.setVisible(false);
@@ -194,14 +178,12 @@ public class Login extends JFrame implements ActionListener {
 			System.err.println("Got an exception! ");
 			System.err.println(e.getMessage());
 			
-			// For demo purposes, allow login with hardcoded credentials when DB fails
 			if ((user.trim().equals("admin") && password.trim().equals("admin123")) ||
 				(user.trim().equals("user") && password.trim().equals("password")) ||
 				(user.trim().equals("test") && password.trim().equals("test123"))) {
 				
 				message.setText("Login successful for: " + user);
 				
-				// Launch the Dashboard
 				Dashboard dashboard = new Dashboard(user, this);
 				dashboard.setVisible(true);
 				this.setVisible(false);
@@ -210,30 +192,25 @@ public class Login extends JFrame implements ActionListener {
 			}
 		}
 		
-		// Log user attempts to a file with sensitive data - SAST should flag this
 		logLoginAttempt(user, new String(password_text.getPassword()));
 	}
 	
-	// Weak encryption method - SAST should flag this
 	private String encryptPassword(String password) {
 		try {
-			// Using weak algorithm (DES instead of AES)
 			Cipher cipher = Cipher.getInstance("DES/ECB/PKCS5Padding");
 			SecretKeySpec secretKey = new SecretKeySpec(ENCRYPTION_KEY.getBytes(), "DES");
 			cipher.init(Cipher.ENCRYPT_MODE, secretKey);
 			return Base64.getEncoder().encodeToString(cipher.doFinal(password.getBytes()));
 		} catch (Exception e) {
-			return password; // Fallback to plaintext on error - SAST should flag this
+			return password;
 		}
 	}
 	
-	// Insecure cookie method - SAST should flag this
+
 	private void setCookie(String name, String value, boolean secure) {
-		// Implementation would set insecure cookies in a real web app context
 		System.out.println("Setting cookie: " + name + "=" + value + " (secure: " + secure + ")");
 	}
 	
-	// Logging sensitive data - SAST should flag this
 	private void logLoginAttempt(String username, String password) {
 		try {
 			File file = new File("login_attempts.log");
@@ -245,10 +222,8 @@ public class Login extends JFrame implements ActionListener {
 		}
 	}
 	
-	// Insecure SSL/TLS configuration - SAST should flag this
 	private static void disableSSLVerification() {
 		try {
-			// Create a trust manager that does not validate certificate chains
 			TrustManager[] trustAllCerts = new TrustManager[] {
 				new X509TrustManager() {
 					public java.security.cert.X509Certificate[] getAcceptedIssuers() { return null; }
@@ -257,12 +232,10 @@ public class Login extends JFrame implements ActionListener {
 				}
 			};
 			
-			// Install the all-trusting trust manager
 			SSLContext sc = SSLContext.getInstance("SSL");
 			sc.init(null, trustAllCerts, new java.security.SecureRandom());
 			HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
 			
-			// Create and install host name verifier that trusts all hosts
 			HostnameVerifier allHostsValid = new HostnameVerifier() {
 				public boolean verify(String hostname, SSLSession session) { return true; }
 			};

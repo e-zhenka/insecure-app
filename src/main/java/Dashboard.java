@@ -8,10 +8,7 @@ import javax.swing.table.*;
 import javax.swing.border.*;
 import java.text.DecimalFormat;
 
-/**
- * This class represents the main dashboard shown after login
- * with deliberate vulnerabilities for SAST testing
- */
+
 public class Dashboard extends JFrame {
     private JPanel mainPanel, productPanel, cartPanel, checkoutPanel;
     private JLabel welcomeLabel, totalLabel;
@@ -22,7 +19,6 @@ public class Dashboard extends JFrame {
     private JTextField searchField;
     private CardLayout cardLayout;
     
-    // Color scheme for the app - adjusted for better contrast
     private final Color primaryColor = new Color(25, 118, 210);    // Darker Blue
     private final Color secondaryColor = new Color(34, 49, 63);    // Darker Blue/Gray
     private final Color accentColor = new Color(211, 47, 47);      // Darker Red
@@ -41,10 +37,9 @@ public class Dashboard extends JFrame {
         this.products = generateSampleProducts();
         this.cart = new ShoppingCart(username, "SESSION-" + System.currentTimeMillis());
         
-        // Set up the frame
         setTitle("Insecure E-Commerce - Dashboard");
-        setSize(1000, 700);  // Increased window size
-        setMinimumSize(new Dimension(900, 650));  // Set minimum size
+        setSize(1000, 700);
+        setMinimumSize(new Dimension(900, 650));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
         // Create main panel with card layout
@@ -532,26 +527,22 @@ public class Dashboard extends JFrame {
             int newQuantity = Integer.parseInt(quantityStr);
             
             if (newQuantity <= 0) {
-                // Remove from cart if quantity is 0 or negative
                 for (Product product : cart.getProducts()) {
                     if (product.getName().equals(productName)) {
                         cart.removeItem(product);
                         break;
                     }
                 }
-                viewCart(); // Refresh the cart view
+                viewCart();
             } else {
-                // Update quantity
                 for (Product product : cart.getProducts()) {
                     if (product.getName().equals(productName)) {
                         cart.updateQuantity(product, newQuantity);
                         
-                        // Update the subtotal cell
                         double subtotal = newQuantity * product.getPrice();
                         DecimalFormat df = new DecimalFormat("0.00");
                         model.setValueAt("$" + df.format(subtotal), row, 3);
                         
-                        // Update the total
                         totalLabel.setText("Total: $" + df.format(cart.calculateTotal()));
                         break;
                     }
@@ -562,7 +553,7 @@ public class Dashboard extends JFrame {
                                         "Please enter a valid quantity", 
                                         "Invalid Input", 
                                         JOptionPane.ERROR_MESSAGE);
-            viewCart(); // Refresh the cart view
+            viewCart();
         }
     }
     
@@ -574,7 +565,7 @@ public class Dashboard extends JFrame {
             for (Product product : cart.getProducts()) {
                 if (product.getName().equals(productName)) {
                     cart.removeItem(product);
-                    viewCart(); // Refresh the cart view
+                    viewCart();
                     break;
                 }
             }
@@ -595,7 +586,6 @@ public class Dashboard extends JFrame {
             return;
         }
         
-        // Update order summary in checkout panel
         for (Component comp : checkoutPanel.getComponents()) {
             if (comp instanceof JScrollPane) {
                 JScrollPane scrollPane = (JScrollPane) comp;
@@ -645,9 +635,6 @@ public class Dashboard extends JFrame {
     }
     
     private void placeOrder() {
-        // This would normally validate fields and process the order
-        // For this demo, just show a confirmation and clear the cart
-        
         JOptionPane.showMessageDialog(this,
                                     "Order placed successfully! Thank you for your purchase.",
                                     "Order Confirmed",
@@ -662,7 +649,6 @@ public class Dashboard extends JFrame {
         DefaultTableModel model = (DefaultTableModel) productTable.getModel();
         model.setRowCount(0);
         
-        // Insecure search - SAST should flag this
         for (Product product : products) {
             if (searchTerm.isEmpty() || 
                 product.getName().toLowerCase().contains(searchTerm) ||
@@ -680,7 +666,6 @@ public class Dashboard extends JFrame {
     }
     
     private void logout() {
-        // Clear user session
         cart.clear();
         dispose();
         loginRef.setVisible(true);
